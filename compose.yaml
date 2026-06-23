@@ -1,0 +1,49 @@
+services:
+  alvaro-pets-radar-api:
+    build:
+      context: .
+    image: alvaro-pets-radar-api:latest
+    container_name: ALVAROPetsRadarAPI
+    ports:
+      - 3000:3000
+    environment:
+      PORT: ${PORT}
+      MAILER_EMAIL: ${MAILER_EMAIL}
+      MAILER_SERVICE: ${MAILER_SERVICE}
+      MAILER_PASSWORD: ${MAILER_PASSWORD}
+      MAPBOX_TOKEN: ${MAPBOX_TOKEN}
+      DB_HOST: alvaro-pets-radar
+      DB_NAME: ${DB_NAME}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING}
+      REDIS_HOST: alvaro-pets-radar-redis
+      REDIS_PORT: ${REDIS_PORT}
+    depends_on:
+      - alvaro-pets-radar
+      - alvaro-pets-radar-redis
+
+  alvaro-pets-radar:
+    image: postgis/postgis:16-master
+    container_name: alvaro_pets_radar_postgresdb
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+    volumes:
+      - alvaro_pets_radar_postgres_data_db:/var/lib/postgresql
+
+  alvaro-pets-radar-redis:
+    image: redis:7-alpine
+    container_name: alvaro_pets_radar_redis
+    ports:
+      - 6379:6379
+    restart: unless-stopped
+    volumes:
+      - alvaro_pets_radar_redis_data:/data
+
+volumes:
+  alvaro_pets_radar_postgres_data_db:
+  alvaro_pets_radar_redis_data:
